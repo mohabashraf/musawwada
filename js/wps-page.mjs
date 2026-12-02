@@ -100,6 +100,13 @@ function renderMapping({ status = true } = {}) {
 }
 
 // ------------------------------------------------------------------ Python in the browser
+// Fix: Pyodide reads the time-zone name via toLocaleTimeString(undefined, ...). In Arabic browsers
+// (ar, ar-SA) that name is Arabic text and CPython fails at start-up, so default to an English locale.
+const toLocaleTimeString = Date.prototype.toLocaleTimeString;
+Date.prototype.toLocaleTimeString = function (locales, options) {
+  return toLocaleTimeString.call(this, locales ?? "en-US", options);
+};
+
 let pyReady = null;
 function loadPython() {
   pyReady ??= (async () => {
