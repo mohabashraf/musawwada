@@ -1,0 +1,26 @@
+row_id,nationality,contract_status,contract_documented,contract_basic_salary,job_title
+E001,SA,active,true,14000.00,مهندس مدني
+E002,NON_SA,active,true,7500.00,مندوب مبيعات
+E003,SA,active,true,10750.00,محاسب
+E004,SA,active,true,12000.00,أمين مستودع
+E005,SA,active,true,14250.00,سكرتير تنفيذي
+E006,NON_SA,active,true,8250.00,محاسب
+E007,SA,active,true,10750.00,مشرف موقع
+E008,SA,active,true,9250.00,مهندس مدني
+E009,SA,active,true,9500.00,أمين مستودع
+E010,SA,active,true,11250.00,سكرتير تنفيذي
+E011,NON_SA,active,true,12750.00,سائق
+E012,SA,active,true,7000.00,مهندس مدني
+E013,NON_SA,terminated,true,8500.00,مهندس مدني
+E014,NON_SA,active,true,8250.00,مبرمج
+E015,SA,active,true,9750.00,مشرف موقع
+E016,NON_SA,active,true,14750.00,مهندس مدني
+E017,SA,active,true,8750.00,مندوب مبيعات
+E018,SA,active,true,15000.00,سكرتير تنفيذي
+E019,NON_SA,active,true,4750.00,فني كهرباء
+E020,SA,active,true,8250.00,مهندس مدني
+E021,SA,active,false,14250.00,مبرمج
+E022,SA,active,true,8000.00,مندوب مبيعات
+E023,NON_SA,active,true,13250.00,أخصائي موارد بشرية
+E024,SA,active,true,7500.00,مندوب مبيعات
+E025,SA,active,true,4750.00,مهندس مدني

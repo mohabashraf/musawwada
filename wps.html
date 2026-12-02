@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>فحص ملف مُدد قبل الرفع</title>
+<meta name="description" content="قارن ملف مُدد (حماية الأجور) مع عقود قوى وأجور التأمينات داخل متصفحك. لا يُرفع أي ملف.">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-tool="wps" data-title-ar="فحص ملف مُدد قبل الرفع" data-title-en="Mudad / WPS pre-upload checker">
+<main class="wrap">
+  <header class="top">
+    <a class="home" href="./"><span lang="ar">← الأدوات المجانية</span><span lang="en">← Free tools</span></a>
+    <button type="button" class="lang-toggle" data-track="lang_toggle"><span lang="ar">English</span><span lang="en">عربي</span></button>
+  </header>
+
+  <span class="badge" lang="ar">أداة مجانية تجريبية من مهندس ذكاء اصطناعي مستقل</span>
+  <span class="badge" lang="en">Free pilot tool from an independent AI engineer</span>
+
+  <h1><span lang="ar">فحص ملف مُدد (حماية الأجور) قبل الرفع</span><span lang="en">Mudad / WPS pre-upload checker</span></h1>
+  <p class="lead" lang="ar">قارن ملف رواتب مُدد مع قائمة عقود قوى وأجور التأمينات الاجتماعية، واكتشف الفروقات التي قد تُحتسب مخالفات أو تؤثر على نطاقات.</p>
+  <p class="lead" lang="en">Compare the Mudad payroll file with the Qiwa contracts list and GOSI wages to catch mismatches that may count as violations or affect Nitaqat.</p>
+
+  <div class="trust">
+    <p lang="ar"><strong>لا يُرفع أي ملف.</strong> تُقرأ الملفات وتُفحص داخل متصفحك (Python يعمل داخل المتصفح عبر WebAssembly). أول تشغيل يحمّل بيئة Python (~10 ميجابايت) من شبكة CDN عامة، دون إرسال أي بيانات.</p>
+    <p lang="en"><strong>Nothing is uploaded.</strong> Files are read and checked inside your browser (Python running in the browser via WebAssembly). The first run downloads the Python runtime (~10 MB) from a public CDN without sending any data.</p>
+  </div>
+
+  <section class="card">
+    <h2><span lang="ar">١. اختر الملفات الثلاثة</span><span lang="en">1. Choose the three files</span></h2>
+    <p class="muted" lang="ar">CSV أو Excel. يكفي معرّف موظف مجهول (مثل E001) بدلاً من الاسم أو رقم الهوية؛ أي أعمدة شخصية تُستبعد قبل الفحص.</p>
+    <p class="muted" lang="en">CSV or Excel. An anonymised employee id (e.g. E001) is enough instead of names or ID numbers; any personal columns are dropped before the check.</p>
+    <label class="file"><span class="name"><span lang="ar">ملف رواتب مُدد (WPS)</span><span lang="en">Mudad wage file (WPS)</span></span>
+      <input type="file" id="file-mudad" data-kind="mudad" accept=".csv,.txt,.xlsx,.xls,text/csv"></label>
+    <label class="file"><span class="name"><span lang="ar">قائمة عقود قوى</span><span lang="en">Qiwa contracts list</span></span>
+      <input type="file" id="file-qiwa" data-kind="qiwa" accept=".csv,.txt,.xlsx,.xls,text/csv"></label>
+    <label class="file"><span class="name"><span lang="ar">قائمة أجور التأمينات الاجتماعية</span><span lang="en">GOSI wages list</span></span>
+      <input type="file" id="file-gosi" data-kind="gosi" accept=".csv,.txt,.xlsx,.xls,text/csv"></label>
+    <div class="actions">
+      <button type="button" class="btn" id="use-samples" data-track="wps_use_samples"><span lang="ar">جرّب بالملفات النموذجية</span><span lang="en">Try with sample files</span></button>
+    </div>
+    <p class="muted small">
+      <span lang="ar">تنزيل الملفات النموذجية (بيانات وهمية):</span><span lang="en">Download the sample files (synthetic data):</span>
+      <a href="samples/mudad_wps.csv" download data-track="sample_download">mudad_wps.csv</a> ·
+      <a href="samples/qiwa_contracts.csv" download data-track="sample_download">qiwa_contracts.csv</a> ·
+      <a href="samples/gosi_wages.csv" download data-track="sample_download">gosi_wages.csv</a>
+    </p>
+  </section>
+
+  <section class="card" id="mapping" hidden>
+    <h2><span lang="ar">٢. طابق الأعمدة</span><span lang="en">2. Match the columns</span></h2>
+    <p class="muted" lang="ar">طابقنا الأعمدة تلقائياً حيث أمكن. إن اختلفت أسماء الأعمدة في ملفاتك اختر العمود المناسب. الأعمدة غير المختارة لا تدخل الفحص.</p>
+    <p class="muted" lang="en">Columns were matched automatically where possible. If your headers differ, pick the right column. Columns not chosen are not used.</p>
+    <div id="mapping-body"></div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="run" data-track="wps_run" disabled><span lang="ar">افحص الآن</span><span lang="en">Run the check</span></button>
+    </div>
+  </section>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <section id="results" hidden></section>
+
+  <section class="cta-box" id="contact">
+    <h2><span lang="ar">تريد هذا الفحص كل شهر لمنشأتك أو لعملاء مكتبك؟</span><span lang="en">Want this check every month for your company or your office's clients?</span></h2>
+    <p lang="ar">أستطيع تكييف القواعد على صيغ ملفاتك الفعلية وأتمتة الفحص الشهري.</p>
+    <p lang="en">I can adapt the rules to your real export formats and automate the monthly check.</p>
+    <label data-summary-opt hidden><input type="checkbox" data-track="summary_opt"> <span lang="ar">أرفق ملخص النتيجة في الرسالة (أعداد فقط، بدون أي بيانات):</span><span lang="en">Add the result summary to the message (counts only, no data):</span> <span class="muted" data-summary-preview></span></label>
+    <div class="actions">
+      <a class="btn wa" data-cta="whatsapp" data-track="cta_whatsapp" target="_blank" rel="noopener" href="#" hidden><span lang="ar">تواصل عبر واتساب</span><span lang="en">Message on WhatsApp</span></a>
+      <a class="btn" data-cta="linkedin" data-track="cta_linkedin" target="_blank" rel="noopener" href="#" hidden>LinkedIn</a>
+    </div>
+    <p class="muted" data-cta-missing hidden><span lang="ar">بيانات التواصل لم تُضبط بعد.</span><span lang="en">Contact details are not configured yet.</span></p>
+  </section>
+
+  <footer>
+    <p lang="ar">أداة مجانية تجريبية من مهندس ذكاء اصطناعي مستقل، غير مرتبطة بمُدد أو قوى أو التأمينات الاجتماعية أو وزارة الموارد البشرية. القواعد مبنية على مصادر عامة، وبعضها ثانوي أو غير مؤكد (موضّح بجانب كل قاعدة)، والحدود الدقيقة تحتاج تأكيداً. النتائج مساعدة فقط ولا تغني عن مراجعة المختص.</p>
+    <p lang="en">A free pilot tool from an independent AI engineer, not affiliated with Mudad, Qiwa, GOSI or MHRSD. Rules are based on public sources, some secondary or unverified (marked next to each rule), and exact thresholds need confirming. Results are an aid only and do not replace a specialist's review.</p>
+  </footer>
+</main>
+<script type="module" src="js/common.mjs"></script>
+<script type="module" src="js/wps-page.mjs"></script>
+</body>
+</html>

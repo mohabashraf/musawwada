@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>قارئ رمز QR لفواتير الزكاة والضريبة</title>
+<meta name="description" content="اقرأ رموز QR في فواتير هيئة الزكاة والضريبة والجمارك داخل متصفحك وحوّلها إلى جدول CSV. لا يُرفع أي ملف.">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-tool="zatca" data-title-ar="قارئ رمز QR لفواتير الزكاة والضريبة" data-title-en="ZATCA invoice QR reader">
+<main class="wrap">
+  <header class="top">
+    <a class="home" href="./"><span lang="ar">← الأدوات المجانية</span><span lang="en">← Free tools</span></a>
+    <button type="button" class="lang-toggle" data-track="lang_toggle"><span lang="ar">English</span><span lang="en">عربي</span></button>
+  </header>
+
+  <span class="badge" lang="ar">أداة مجانية تجريبية من مهندس ذكاء اصطناعي مستقل</span>
+  <span class="badge" lang="en">Free pilot tool from an independent AI engineer</span>
+
+  <h1><span lang="ar">قارئ رمز QR لفواتير الزكاة والضريبة</span><span lang="en">ZATCA invoice QR reader</span></h1>
+  <p class="lead" lang="ar">صوّر الفاتورة أو اختر صورها أو ملفات PDF: نقرأ رمز QR ونستخرج اسم المورد والرقم الضريبي والتاريخ والإجمالي والضريبة، ونتحقق منها، ثم تنزّل جدولاً CSV كمسودات فواتير مشتريات.</p>
+  <p class="lead" lang="en">Photograph the invoice or pick images/PDFs: we read the QR code, extract supplier, VAT number, date, total and VAT, check them, and you download a CSV of draft purchase bills.</p>
+
+  <div class="trust">
+    <p lang="ar"><strong>لا يُرفع أي ملف.</strong> الصور وصفحات PDF تُقرأ داخل متصفحك فقط، والكاميرا تُستخدم محلياً.</p>
+    <p lang="en"><strong>Nothing is uploaded.</strong> Images and PDF pages are read inside your browser only, and the camera is used locally.</p>
+  </div>
+
+  <section class="card">
+    <h2><span lang="ar">١. أضف الفواتير</span><span lang="en">1. Add invoices</span></h2>
+    <label class="file"><span class="name"><span lang="ar">صور أو ملفات PDF (يمكن اختيار عدة ملفات)</span><span lang="en">Images or PDFs (several allowed)</span></span>
+      <input type="file" id="files" multiple accept="image/*,application/pdf,.pdf"></label>
+    <label class="file"><span class="name"><span lang="ar">أو التقط صورة بكاميرا الجوال</span><span lang="en">Or take a photo with your phone camera</span></span>
+      <input type="file" id="capture" accept="image/*" capture="environment"></label>
+    <div class="actions">
+      <button type="button" class="btn" id="cam-start" data-track="zatca_camera"><span lang="ar">مسح مباشر بالكاميرا</span><span lang="en">Live camera scan</span></button>
+      <button type="button" class="btn" id="cam-stop" hidden><span lang="ar">إيقاف الكاميرا</span><span lang="en">Stop camera</span></button>
+      <button type="button" class="btn" id="use-samples" data-track="zatca_use_samples"><span lang="ar">جرّب بفواتير نموذجية</span><span lang="en">Try with sample receipts</span></button>
+    </div>
+    <video id="cam" playsinline muted hidden></video>
+    <p class="muted small">
+      <span lang="ar">فواتير نموذجية وهمية للتنزيل:</span><span lang="en">Fictional sample receipts to download:</span>
+      <a href="samples/receipt_01.png" download data-track="sample_download">receipt_01.png</a> ·
+      <a href="samples/receipt_02.png" download data-track="sample_download">receipt_02.png</a> ·
+      <a href="samples/receipt_03.png" download data-track="sample_download">receipt_03.png</a> ·
+      <a href="samples/receipt_broken_invalid_fields.png" download data-track="sample_download">receipt_broken_invalid_fields.png</a>
+    </p>
+  </section>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <section class="card" id="results" hidden>
+    <h2><span lang="ar">٢. النتيجة</span><span lang="en">2. Result</span></h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="table-wrap"><table id="bills"></table></div>
+    <p class="muted small" lang="ar">الحقول 1–5 (المرحلة الأولى) تُقرأ وتُتحقق. الحقول 6–9 (المرحلة الثانية: البصمة والتوقيع والمفتاح العام) يُكتفى بالتحقق من وجودها؛ <strong>التوقيع لا يُتحقق منه</strong> لأنه يحتاج ملف الفاتورة XML وشهادات الهيئة.</p>
+    <p class="muted small" lang="en">Tags 1–5 (Phase 1) are read and validated. Tags 6–9 (Phase 2: hash, signature, public key) are only checked for presence; <strong>the signature is not verified</strong> as that needs the XML invoice and ZATCA's certificates.</p>
+    <div class="actions">
+      <button type="button" class="btn primary" id="download" data-track="zatca_download_csv"><span lang="ar">تنزيل CSV (مسودات فواتير مشتريات)</span><span lang="en">Download CSV (draft purchase bills)</span></button>
+      <button type="button" class="btn" id="clear"><span lang="ar">مسح</span><span lang="en">Clear</span></button>
+    </div>
+  </section>
+
+  <section class="cta-box" id="contact">
+    <h2><span lang="ar">تريد إدخال الفواتير في نظامك المحاسبي تلقائياً؟</span><span lang="en">Want invoices entered into your accounting system automatically?</span></h2>
+    <p lang="ar">أستطيع ربط هذه القراءة بنظامك المحاسبي أو بجدول مشترك لفريقك.</p>
+    <p lang="en">I can connect this reader to your accounting system or a shared sheet for your team.</p>
+    <label data-summary-opt hidden><input type="checkbox" data-track="summary_opt"> <span lang="ar">أرفق ملخص النتيجة في الرسالة (أعداد فقط، بدون أي بيانات):</span><span lang="en">Add the result summary to the message (counts only, no data):</span> <span class="muted" data-summary-preview></span></label>
+    <div class="actions">
+      <a class="btn wa" data-cta="whatsapp" data-track="cta_whatsapp" target="_blank" rel="noopener" href="#" hidden><span lang="ar">تواصل عبر واتساب</span><span lang="en">Message on WhatsApp</span></a>
+      <a class="btn" data-cta="linkedin" data-track="cta_linkedin" target="_blank" rel="noopener" href="#" hidden>LinkedIn</a>
+    </div>
+    <p class="muted" data-cta-missing hidden><span lang="ar">بيانات التواصل لم تُضبط بعد.</span><span lang="en">Contact details are not configured yet.</span></p>
+  </section>
+
+  <footer>
+    <p lang="ar">أداة مجانية تجريبية من مهندس ذكاء اصطناعي مستقل، غير مرتبطة بهيئة الزكاة والضريبة والجمارك. المسودات تُراجع قبل الترحيل المحاسبي، والنتائج مساعدة فقط.</p>
+    <p lang="en">A free pilot tool from an independent AI engineer, not affiliated with ZATCA. Drafts must be reviewed before posting to your books; results are an aid only.</p>
+  </footer>
+</main>
+<script type="module" src="js/common.mjs"></script>
+<script type="module" src="js/zatca-page.mjs"></script>
+</body>
+</html>
